@@ -14,6 +14,6 @@ select
     l_quantity as quantity,
     l_extendedprice as extended_price,
     l_discount as discount,
-    l_tax as tax
+    l_tax as tax_rate
 from 
 {{source('tpch', 'lineitem')}}
