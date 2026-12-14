@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: stg_tpch_line_items
+    columns:
+      - name: order_item_key
+        description: Clé technique (commande + numéro de ligne)
+        data_tests: [unique, not_null]

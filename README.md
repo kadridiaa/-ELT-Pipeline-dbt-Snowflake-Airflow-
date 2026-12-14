@@ -1,0 +1,76 @@
+# Pipeline ELT avec dbt et Snowflake
+
+Des commandes brutes à un suivi mensuel du chiffre d'affaires, sur les données d'exemple TPC-H de Snowflake
+(1,5 million de commandes, 6 millions de lignes).
+
+```mermaid
+flowchart LR
+    subgraph S0["Sources"]
+        O[orders]; L[lineitem]; C[customer]; N[nation + region]
+    end
+    subgraph S1["Staging (vues)"]
+        SO[stg_tpch_orders]; SL[stg_tpch_line_items]; SC[stg_tpch_customers]; SN[stg_tpch_nations]
+    end
+    subgraph S2["Intermediate (vues)"]
+        I1[int_order_items] --> I2[int_order_items_summary]
+    end
+    subgraph S3["Marts (tables)"]
+        F[fct_orders]; DC[dim_customers]; DD[dim_dates]; M[mart_monthly_revenue]
+    end
+    O --> SO --> F
+    L --> SL --> I1
+    I2 --> F
+    C --> SC --> DC
+    N --> SN --> DC
+    F --> M
+    DC --> M
+    DD --> M
+```
+
+## Modèle de données
+
+| Table | Grain | Contenu |
+|---|---|---|
+| `fct_orders` | une ligne par commande | montants brut, remise, net, net avec taxe, nombre de lignes |
+| `dim_customers` | une ligne par client | segment, pays, région |
+| `dim_dates` | une ligne par jour | mois, trimestre, année |
+| `mart_monthly_revenue` | une ligne par mois et par région | chiffre d'affaires, évolution, cumul annuel |
+
+## Contrôles
+
+29 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
+
+- **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
+  (TPC-H tronque au centime, le modèle arrondit).
+- **Entre la table de faits et le suivi mensuel** : aucune vente perdue ou dupliquée.
+
+## Lancer le projet sans compte Snowflake
+
+DuckDB génère les mêmes tables TPC-H en local.
+
+```bash
+pip install dbt-duckdb
+cd data_pipline
+dbt deps
+python scripts/load_tpch_duckdb.py 1     # 0.1 pour un jeu plus léger
+dbt build --profiles-dir profiles
+```
+
+Résultat : 10 modèles et 29 tests, tous réussis.
+
+## Lancer sur Snowflake
+
+1. Exécuter `snowflake/setup.sql` : warehouse, base et rôles. `dbt_role` construit, `reporting_role` lit seulement les tables.
+2. `pip install dbt-snowflake`, puis définir `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD` et `DBT_TARGET=snowflake`.
+3. `dbt deps`, puis `dbt build --profiles-dir profiles`.
+
+## Orchestration
+
+`dags/dbt_tpch_daily.py` (Airflow 3) lance chaque jour à 6 h UTC : paquets, tests des sources, modèles, tests des modèles.
+Si les sources sont mauvaises, les tables ne sont pas recalculées.
+
+## État et limites
+
+- La version actuelle est vérifiée sur DuckDB. Les premiers modèles ont été développés sur Snowflake, mais le compte d'essai
+  a expiré : cette version, `setup.sql` et le DAG n'ont pas encore été exécutés sur Snowflake et Airflow.
+- Les tables sont reconstruites en entier. Avec un flux quotidien, `fct_orders` passerait en incrémental.

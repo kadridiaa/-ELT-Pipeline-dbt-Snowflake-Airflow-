@@ -1,0 +1,22 @@
+# Aucun secret ici : les identifiants Snowflake sont lus dans des variables d'environnement.
+data_pipline:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: local/dbt_db.duckdb
+      threads: 4
+      attach:
+        - path: local/snowflake_sample_data.duckdb
+          alias: snowflake_sample_data
+          read_only: true
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: dbt_role
+      warehouse: dbt_wh
+      database: dbt_db
+      schema: dbt_schema
+      threads: 4
