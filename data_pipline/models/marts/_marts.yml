@@ -36,6 +36,10 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+      - name: day_of_week_number
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0, 1, 2, 3, 4, 5, 6], quote: false}
 
   - name: mart_monthly_revenue
     description: Chiffre d'affaires par mois et par région, évolution et cumul annuel
