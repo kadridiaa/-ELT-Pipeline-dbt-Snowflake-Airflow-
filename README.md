@@ -35,6 +35,8 @@ flowchart LR
 | `dim_customers` | une ligne par client | segment, pays, région |
 | `dim_dates` | une ligne par jour | mois, trimestre, année |
 | `mart_monthly_revenue` | une ligne par mois et par région | chiffre d'affaires, évolution, cumul annuel |
+| `mart_customer_value` | une ligne par client ayant commandé | récence, nombre de commandes, CA cumulé, panier moyen |
+| `mart_customer_segments` | une ligne par client ayant commandé | notes RFM de 1 à 5 par quintile et segment (champions, inactifs…) |
 
 ## Contrôles
 

@@ -60,3 +60,29 @@ models:
         data_tests: [not_null]
       - name: recency_days
         data_tests: [not_null]
+
+  - name: mart_customer_segments
+    description: Notes RFM de 1 à 5 par quintile et segment client, une ligne par client ayant commandé
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments: {compare_model: ref('mart_customer_value')}
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: r_score
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: f_score
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: m_score
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: rfm_segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['champions', 'nouveaux ou occasionnels', 'gros clients à risque', 'inactifs', 'réguliers']}
