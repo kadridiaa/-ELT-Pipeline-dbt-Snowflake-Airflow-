@@ -37,10 +37,14 @@ flowchart LR
 | `mart_monthly_revenue` | une ligne par mois et par région | chiffre d'affaires, évolution, cumul annuel |
 | `mart_customer_value` | une ligne par client ayant commandé | récence, nombre de commandes, CA cumulé, panier moyen |
 | `mart_customer_segments` | une ligne par client ayant commandé | notes RFM de 1 à 5 par quintile et segment (champions, inactifs…) |
+| `mart_segment_summary` | une ligne par segment RFM | part des clients et part du chiffre d'affaires de chaque segment |
+
+Sur les données TPC-H locales (99 996 clients ayant commandé), les champions représentent 19,5 % des clients mais 29,4 % du
+chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 15,0 % du CA (`mart_segment_summary`).
 
 ## Contrôles
 
-29 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
+50 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).

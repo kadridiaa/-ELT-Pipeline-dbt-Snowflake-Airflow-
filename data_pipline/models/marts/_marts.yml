@@ -86,3 +86,14 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: ['champions', 'nouveaux ou occasionnels', 'gros clients à risque', 'inactifs', 'réguliers']}
+
+  - name: mart_segment_summary
+    description: Poids de chaque segment RFM dans la clientèle et le chiffre d'affaires, une ligne par segment
+    columns:
+      - name: rfm_segment
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['champions', 'nouveaux ou occasionnels', 'gros clients à risque', 'inactifs', 'réguliers']
