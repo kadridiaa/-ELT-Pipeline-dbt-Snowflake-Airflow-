@@ -44,7 +44,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 
 ## Contrôles
 
-51 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
+51 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Trois contrôles croisés :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).
