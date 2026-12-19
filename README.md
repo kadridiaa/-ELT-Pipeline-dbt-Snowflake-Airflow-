@@ -44,11 +44,12 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 
 ## Contrôles
 
-50 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
+51 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Deux rapprochements :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).
 - **Entre la table de faits et le suivi mensuel** : aucune vente perdue ou dupliquée.
+- **Cumul annuel du suivi mensuel** : il repart de zéro chaque année et vaut le cumul du mois précédent + le CA du mois.
 
 ## Lancer le projet sans compte Snowflake
 
