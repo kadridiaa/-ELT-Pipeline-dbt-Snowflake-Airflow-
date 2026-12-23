@@ -44,7 +44,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 
 ## Contrôles
 
-54 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Six contrôles croisés :
+55 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Sept contrôles croisés :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).
@@ -53,6 +53,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 - **Dates de la valeur client** : première commande avant la dernière, récence égale à l'écart avec la dernière commande du jeu, panier moyen entre 0 et le CA du client.
 - **Quintiles RFM** : pour la récence, la fréquence et le montant, les cinq notes regroupent le même nombre de clients, à un client près.
 - **Montants par ligne** : la remise baisse le montant brut, la taxe l'augmente, et les taux restent dans les bornes TPC-H (remise 0–10 %, taxe 0–8 %).
+- **Nombre de lignes par commande** : chaque commande de la table de faits compte exactement ses lignes de la source, sans perte ni doublon à travers les jointures.
 
 ## Lancer le projet sans compte Snowflake
 
