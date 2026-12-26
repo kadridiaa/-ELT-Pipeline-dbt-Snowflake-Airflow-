@@ -7,5 +7,9 @@ select
     l_quantity as quantity,
     l_extendedprice as extended_price,
     l_discount as discount,
-    l_tax as tax_rate
+    l_tax as tax_rate,
+    l_shipdate as ship_date,
+    l_commitdate as commit_date,
+    l_receiptdate as receipt_date,
+    l_shipmode as ship_mode
 from {{ source('tpch', 'lineitem') }}

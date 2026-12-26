@@ -44,7 +44,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 
 ## Contrôles
 
-56 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Huit contrôles croisés :
+61 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Neuf contrôles croisés :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).
@@ -55,6 +55,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 - **Montants par ligne** : la remise baisse le montant brut, la taxe l'augmente, et les taux restent dans les bornes TPC-H (remise 0–10 %, taxe 0–8 %).
 - **Nombre de lignes par commande** : chaque commande de la table de faits compte exactement ses lignes de la source, sans perte ni doublon à travers les jointures.
 - **Dimension client** : chaque client de la source y figure une seule fois, avec un pays et une région (le left join ne perd ni ne duplique personne).
+- **Chronologie des livraisons** : aucune ligne n'est expédiée avant sa commande ni reçue avant son expédition.
 
 ## Lancer le projet sans compte Snowflake
 
@@ -86,3 +87,7 @@ Si les sources sont mauvaises, les tables ne sont pas recalculées.
 - La version actuelle est vérifiée sur DuckDB. Les premiers modèles ont été développés sur Snowflake, mais le compte d'essai
   a expiré : cette version, `setup.sql` et le DAG n'ont pas encore été exécutés sur Snowflake et Airflow.
 - Les tables sont reconstruites en entier. Avec un flux quotidien, `fct_orders` passerait en incrémental.
+
+## Délais de livraison
+
+`mart_shipping_performance` résume, par mode d'expédition, le nombre de lignes, la part livrée après la date promise et les délais moyens (commande → expédition, expédition → réception). Sur TPC-H (SF1), 63 % des lignes arrivent après la date promise, avec 15,5 jours de transport et 61 jours entre commande et expédition, quel que soit le mode : le générateur TPC-H tire ces dates de façon uniforme, donc les modes ne se distinguent pas. Sur des données réelles, la même table montrerait quel transporteur tient ses délais.
