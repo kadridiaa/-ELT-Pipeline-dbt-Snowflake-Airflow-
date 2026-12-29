@@ -6,3 +6,17 @@ models:
       - name: order_item_key
         description: Clé technique (commande + numéro de ligne)
         data_tests: [unique, not_null]
+      - name: line_status
+        description: Statut de la ligne (F = expédiée, O = à expédier)
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'O']
+      - name: return_flag
+        description: Retour (R = retournée, A = acceptée, N = sans objet, ligne pas encore reçue)
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['R', 'A', 'N']

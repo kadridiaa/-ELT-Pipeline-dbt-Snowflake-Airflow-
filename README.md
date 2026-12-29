@@ -45,7 +45,7 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 
 ## Contrôles
 
-66 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Dix contrôles croisés :
+72 tests : clés uniques et non nulles, liens entre tables, statuts autorisés, montants et dates valides. Douze contrôles croisés :
 
 - **Avec la source** : le montant recalculé depuis les lignes retrouve `o_totalprice`, à 2 centimes près par ligne
   (TPC-H tronque au centime, le modèle arrondit).
@@ -58,6 +58,8 @@ chiffre d'affaires, et les « gros clients à risque » 11,1 % des clients pour 
 - **Dimension client** : chaque client de la source y figure une seule fois, avec un pays et une région (le left join ne perd ni ne duplique personne).
 - **Chronologie des livraisons** : aucune ligne n'est expédiée avant sa commande ni reçue avant son expédition.
 - **Cohortes** : aucune commande avant la première, 100 % de clients actifs l'année de la cohorte, jamais plus d'actifs que la taille de la cohorte, et les cohortes couvrent exactement les clients de `mart_customer_value`.
+- **Statut des commandes** : une commande est « F » si toutes ses lignes sont expédiées, « O » si aucune ne l'est, « P » sinon. Sur les 1,5 million de commandes, les 729 413 « F », 732 044 « O » et 38 543 « P » respectent la règle.
+- **Statuts figés au 17/06/1995** : une ligne est expédiée si et seulement si sa date d'expédition est au plus le 17/06/1995 (date courante de TPC-H), et elle n'est retournée ou acceptée que si elle a été reçue avant. Un écart montrerait des colonnes décalées au chargement.
 
 
 ## Lancer le projet sans compte Snowflake

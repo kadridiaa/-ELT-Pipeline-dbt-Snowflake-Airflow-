@@ -11,5 +11,7 @@ select
     l_shipdate as ship_date,
     l_commitdate as commit_date,
     l_receiptdate as receipt_date,
-    l_shipmode as ship_mode
+    l_shipmode as ship_mode,
+    l_linestatus as line_status,
+    l_returnflag as return_flag
 from {{ source('tpch', 'lineitem') }}
